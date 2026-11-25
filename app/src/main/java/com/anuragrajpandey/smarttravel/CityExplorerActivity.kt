@@ -191,6 +191,12 @@ class CityExplorerActivity : AppCompatActivity() {
         val planCityBtn = Ui.button(this, "Plan a trip to ${g.city.name}", R.drawable.ic_flight, ink, gold, 12) { openTripPlanner(g.city.name) }
         body.addView(planCityBtn, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
 
+        val timingAdvice = TravelTimingAdvisor.advise(g.city.name, location, g.city.latitude, g.weather)
+        body.addView(
+            TravelTimingAdvisor.buildTimingCard(this, timingAdvice),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
+        )
+
         if (g.mostVisited.isNotEmpty()) {
             section("Most visited places in ${g.city.name}", "Swipe big slides Â· Tap any photo to view details & plan")
             val carousel = PlacesCarouselView(
