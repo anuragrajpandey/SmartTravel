@@ -508,7 +508,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         listOf(
-            "🛏 Stays",
+            "🏨 Stays",
             "🍜 Food",
             "💎 Hidden Gems",
             "🛵 Rentals",
@@ -842,6 +842,8 @@ class MainActivity : AppCompatActivity() {
         tile("Travel checklist", "Documents Â· Stay confirmation Â· Local transport Â· Emergency contacts")
     }
 }
+
+
 
 
 
