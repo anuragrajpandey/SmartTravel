@@ -1,4 +1,4 @@
-package com.anuragrajpandey.smarttravel
+﻿package com.anuragrajpandey.smarttravel
 
 import android.content.Intent
 import android.graphics.Color
@@ -322,14 +322,14 @@ class MainActivity : AppCompatActivity() {
     private fun profile() {
         val name = prefs.getString("user_name", "Traveller") ?: "Traveller"
         heading("YOUR PROFILE", "Hello, " + name, "Your details, trips and saved places.")
-        tile("Personal details", "Name: " + name + " · Stored on this device", R.drawable.ic_home)
+        tile("Personal details", "Name: " + name + " Â· Stored on this device", R.drawable.ic_home)
         val plans = runCatching { JSONArray(prefs.getString("planned_trips", "[]")) }.getOrDefault(JSONArray())
         section("My trips", plans.length().toString() + " saved trip(s)")
         if (plans.length() == 0) tile("No trips yet", "Create a trip plan and it will appear here.")
         for (i in plans.length() - 1 downTo 0) {
             val trip = plans.optJSONObject(i) ?: continue
             val destination = trip.optString("destination")
-            tile(trip.optString("name", destination), destination + " · " + trip.optString("start"), R.drawable.ic_luggage) { openCityGuide(destination) }
+            tile(trip.optString("name", destination), destination + " Â· " + trip.optString("start"), R.drawable.ic_luggage) { openCityGuide(destination) }
         }
         val places = runCatching { JSONArray(prefs.getString("saved_places", "[]")) }.getOrDefault(JSONArray())
         section("Saved places", places.length().toString() + " place(s)")
@@ -421,7 +421,7 @@ class MainActivity : AppCompatActivity() {
     private fun locationCard() {
         val card = Ui.card(this, 0xFFEAF3FF.toInt(), 20)
         val (title, msg) = when (locationState) {
-            "locating" -> "Finding your location…" to "Hang on a moment while we find places around you."
+            "locating" -> "Finding your locationâ€¦" to "Hang on a moment while we find places around you."
             "unavailable" -> "Turn on location" to "We couldn't get a fix. Switch on location services (GPS) and try again."
             "denied" -> "Location permission needed" to "FlipDoor shows areas, places, hotels and food around you. Allow location to continue."
             else -> "Allow location" to "FlipDoor shows areas, places, hotels and food around you."
@@ -449,16 +449,106 @@ class MainActivity : AppCompatActivity() {
             background = gradient(0xFF006CE4.toInt(), 0xFF4C8DFF.toInt(), 24)
             setPadding(dp(18), dp(16), dp(18), dp(16))
         }
-        hero.addView(txt("Planning somewhere else?", 18, Color.WHITE, true))
-        val field = SuggestField(this, "Search any place in India", { openArea(it) }, { q -> if (q.isNotEmpty()) openCityGuide(q) })
-        hero.addView(field.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-        hero.addView(Ui.button(this, "Search", R.drawable.ic_search, FG, Ui.GOLD, 12) {
-            val q = field.text()
-            if (q.isNotEmpty()) openCityGuide(q) else field.input.error = "Enter a place in India"
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
-    }
 
+        hero.addView(txt("TRAVEL MADE SIMPLE", 10, 0xFFDCEBFF.toInt(), true))
+        hero.addView(txt("Where to next?", 24, Color.WHITE, true))
+        hero.addView(txt("Enter any location to auto-fetch photos, top sights and weather.", 13, Color.WHITE))
+
+        val destinationInput = EditText(this).apply {
+            hint = "✈  Enter any location (e.g. Jaipur, Paris, Manali)"
+            setSingleLine(true)
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            setHintTextColor(0xFF718096.toInt())
+            setTextColor(FG)
+            textSize = 14f
+            background = shape(Color.WHITE, 12)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                    val q = text.toString().trim()
+                    if (q.isNotEmpty()) openCityGuide(q)
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+
+        hero.addView(destinationInput, LinearLayout.LayoutParams(-1, dp(48)).apply {
+            topMargin = dp(12)
+        })
+
+        val searchButton = btn("Search destinations & photos", true) {
+            val q = destinationInput.text.toString().trim()
+            if (q.isNotEmpty()) openCityGuide(q)
+            else destinationInput.error = "Enter a city or place"
+        }
+
+        searchButton.background = shape(0xFFFFB700.toInt(), 12)
+        searchButton.setTextColor(0xFF172B4D.toInt())
+
+        hero.addView(searchButton, LinearLayout.LayoutParams(-1, dp(46)).apply {
+            topMargin = dp(9)
+        })
+
+        content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(18)
+        })
+
+        // Most visited places big slides section
+        addMostVisitedSection(destinationInput)
+
+        section("Explore by category")
+        val categories = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+        }
+
+        val chips = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        listOf(
+            "🛏 Stays",
+            "🍜 Food",
+            "💎 Hidden Gems",
+            "🛵 Rentals",
+            "🗓 Best Time",
+            "💸 Budget",
+            "🌦 Weather"
+        ).forEachIndexed { index, label ->
+            val v = TextView(this).apply {
+                text = label
+                textSize = 13f
+                setTextColor(if (index == 0) Color.WHITE else FG)
+                background = shape(if (index == 0) ACCENT else Color.WHITE, 22)
+                setPadding(dp(15), dp(11), dp(15), dp(11))
+
+                setOnClickListener {
+                    when (index) {
+                        0 -> show("Stay")
+                        1 -> food()
+                        2 -> show("Gems")
+                        3 -> startActivity(
+                            Intent(this@MainActivity, TransportRentalsActivity::class.java)
+                        )
+                        4 -> timingChecker()
+                        5 -> budget()
+                        else -> weather()
+                    }
+                }
+            }
+
+            chips.addView(v, LinearLayout.LayoutParams(-2, -2).apply {
+                rightMargin = dp(8)
+            })
+        }
+
+        categories.addView(chips)
+        content.addView(categories)
+
+        // Hidden gems preview across all places
+        addHiddenGemsPreviewSection()
+    }
     private fun featureGrid() {
         section("Plan your trip")
         val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -470,10 +560,15 @@ class MainActivity : AppCompatActivity() {
         featureCard(row2, R.drawable.ic_luggage, "Trip planner", "Dates & full budget", 0xFFEAF8F0.toInt()) {
             startActivity(Intent(this, TripPlannerActivity::class.java))
         }
-        featureCard(row2, R.drawable.ic_public, "Translator", "Online · 27 languages", 0xFFF2EDFF.toInt()) { openTranslator() }
+        featureCard(row2, R.drawable.ic_public, "Translator", "Online Â· 27 languages", 0xFFF2EDFF.toInt()) { openTranslator() }
         section("Travel essentials")
         tile("Weather", "Live conditions, hourly and 15-day forecast", R.drawable.ic_sun) { weather() }
         tile("Map", "Google Maps around you, right here in the app", R.drawable.ic_map) { openMap() }
+        tile("🛵 Activa, bike & car rentals", "Find nearby self-ride rental shops & bike showrooms for any trip") {
+            startActivity(Intent(this, TransportRentalsActivity::class.java))
+        }
+        tile("🗓 Best time, rush & safety", "Check ideal months, festival crowds (like Kartik/Diwali) & safety alerts") { timingChecker() }
+        tile("Map preview", "A route preview today, live maps integration later") { mapPreview() }
     }
 
     private fun explore() {
@@ -494,8 +589,8 @@ class MainActivity : AppCompatActivity() {
         val gen = exploreGeneration
 
         // 1. Places around the user
-        section("Places around ${c.name}", "Landmarks within about 10 km · tap a photo for full details")
-        val loading = loadingRow("Finding places near you…")
+        section("Places around ${c.name}", "Landmarks within about 10 km Â· tap a photo for full details")
+        val loading = loadingRow("Finding places near youâ€¦")
         content.addView(loading)
         val carousel = PlacesCarouselView(this, { openPlaceDetail(it) }, { openTripPlanner(it.name) })
         content.addView(carousel.container, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
@@ -512,7 +607,7 @@ class MainActivity : AppCompatActivity() {
         // 2. Nearby areas
         val areasHolder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(areasHolder)
-        areasHolder.addView(loadingRow("Finding areas near you…"))
+        areasHolder.addView(loadingRow("Finding areas near youâ€¦"))
         thread {
             val areas = areasCache ?: runCatching { GeoRepository.nearbyAreas(c.latitude, c.longitude) }.getOrDefault(emptyList()).also { if (it.isNotEmpty()) areasCache = it }
             runOnUiThread {
@@ -533,7 +628,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed || gen != exploreGeneration || bundle.items.isEmpty()) return@runOnUiThread
                 foodHolder.addView(txt("Famous food in ${bundle.region}", 19, FG, true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(20) })
-                foodHolder.addView(txt("Dishes this region is known for · tap for details", 12, MUTED), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+                foodHolder.addView(txt("Dishes this region is known for Â· tap for details", 12, MUTED), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
                 val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 bundle.items.forEach { row.addView(FoodUi.tallCard(this, it), LinearLayout.LayoutParams(dp(150), -2).apply { rightMargin = dp(10) }) }
@@ -550,7 +645,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed || gen != exploreGeneration || gems.isEmpty()) return@runOnUiThread
                 gemHolder.addView(txt("Hidden gems nearby", 19, FG, true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(20) })
-                gemHolder.addView(txt("Offbeat spots close to you · tap to explore", 12, MUTED), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+                gemHolder.addView(txt("Offbeat spots close to you Â· tap to explore", 12, MUTED), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
                 val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 gems.take(10).forEachIndexed { i, g ->
@@ -587,7 +682,7 @@ class MainActivity : AppCompatActivity() {
         row.addView(FrameLayout2.badge(this, R.drawable.ic_place), LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(12) })
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(txt(a.name, 16, FG, true).apply { setPadding(0, 0, 0, 0) })
-        col.addView(txt(a.kind.replaceFirstChar { it.uppercase() } + "  ·  " + Ui.dist(a.distanceKm), 12, MUTED).apply { setPadding(0, dp(1), 0, 0) })
+        col.addView(txt(a.kind.replaceFirstChar { it.uppercase() } + "  Â·  " + Ui.dist(a.distanceKm), 12, MUTED).apply { setPadding(0, dp(1), 0, 0) })
         row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(Ui.iconView(this, R.drawable.ic_arrow_forward, MUTED), Ui.iconLp(this, 20))
         card.addView(row)
@@ -603,7 +698,7 @@ class MainActivity : AppCompatActivity() {
         }
         content.addView(Ui.iconText(this, R.drawable.ic_place, locationLabel(), 13f, MUTED, 16, true))
         val gen = exploreGeneration
-        val loading = loadingRow("Searching hidden gems around ${c.name}…")
+        val loading = loadingRow("Searching hidden gems around ${c.name}â€¦")
         content.addView(loading, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(list)
@@ -629,7 +724,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val gen = exploreGeneration
-        val loading = loadingRow("Finding famous food in ${c.region.ifBlank { c.name }}…")
+        val loading = loadingRow("Finding famous food in ${c.region.ifBlank { c.name }}â€¦")
         content.addView(loading)
         thread {
             val bundle = foodCache ?: runCatching { GeoRepository.regionFoods(c.region, c.country) }.getOrDefault(FoodBundle("", emptyList())).also { if (it.items.isNotEmpty()) foodCache = it }
@@ -653,14 +748,19 @@ class MainActivity : AppCompatActivity() {
         tile("Trip planner", "Plan dates, travellers and a full trip budget", R.drawable.ic_luggage) {
             startActivity(Intent(this, TripPlannerActivity::class.java))
         }
-        tile("Trip budget", "Quick cost calculator", R.drawable.ic_wallet) { go("Budget") }
+        tile("Trip budget", "Quick cost calculator", R.drawable.ic_wallet) { budget() }
         tile("Translator", "Instant online translation, no downloads", R.drawable.ic_public) { openTranslator() }
+        tile("Transport & vehicle rentals", "Nearby Activa, scooter, bike rentals & showrooms") {
+            startActivity(Intent(this, TransportRentalsActivity::class.java))
+        }
+        tile("Best time, rush & safety", "Find ideal months, festival rush & unsafe travel windows for any place") { timingChecker() }
+        tile("Weather calendar", "Past 7 days and next 7 days") { openCityGuide("Mathura") }
+        tile("Map preview", "Mock map ready for later API integration") { mapPreview() }
     }
-
     private fun budget() {
         content.removeAllViews()
         heading("BUDGET PLANNER", "Know your numbers.", "Estimate trip costs. Your entries stay on this device.")
-        val f = listOf("Days", "Travellers", "Stay per night (₹)", "Food per person / day (₹)", "Transport total (₹)", "Activities & extras (₹)").map { hint ->
+        val f = listOf("Days", "Travellers", "Stay per night (â‚¹)", "Food per person / day (â‚¹)", "Transport total (â‚¹)", "Activities & extras (â‚¹)").map { hint ->
             EditText(this).apply {
                 this.hint = hint
                 setHintTextColor(MUTED)
@@ -677,15 +777,15 @@ class MainActivity : AppCompatActivity() {
             val days = v[0].coerceAtLeast(1.0)
             val people = v[1].coerceAtLeast(1.0)
             val total = days * v[2] + days * people * v[3] + v[4] + v[5]
-            out.text = "Estimated total: ₹" + "%,.0f".format(Locale("en", "IN"), total) +
-                "\nPer traveller: ₹" + "%,.0f".format(Locale("en", "IN"), total / people)
+            out.text = "Estimated total: â‚¹" + "%,.0f".format(Locale("en", "IN"), total) +
+                "\nPer traveller: â‚¹" + "%,.0f".format(Locale("en", "IN"), total / people)
             prefs.edit().putLong("budget", total.toLong()).apply()
         }, LinearLayout.LayoutParams(-1, dp(50)))
     }
 
     private fun trips() {
         heading("YOUR SPACE", "Trips & saved places.", "Plan journeys, track budgets and keep destinations together.")
-        content.addView(btn("＋  Create a trip plan", true) {
+        content.addView(btn("ï¼‹  Create a trip plan", true) {
             startActivity(Intent(this, TripPlannerActivity::class.java))
         }, LinearLayout.LayoutParams(-1, dp(50)).apply { bottomMargin = dp(10) })
 
@@ -713,7 +813,7 @@ class MainActivity : AppCompatActivity() {
                     longitude = null,
                     cityQuery = cityQ
                 )
-                tile(name, "$loc · Tap to view & plan") { openPlaceDetail(placeObj) }
+                tile(name, "$loc Â· Tap to view & plan") { openPlaceDetail(placeObj) }
             }
         } else if (saved == null) {
             tile("Nothing saved yet", "Open a destination or slide and tap Save to My Trips.")
@@ -731,14 +831,17 @@ class MainActivity : AppCompatActivity() {
                 val dest = p.optString("destination")
                 tile(
                     p.optString("name"),
-                    dest + " · " + p.optString("days") + " days · ₹" + "%,.0f".format(Locale("en", "IN"), p.optDouble("budget"))
+                    dest + " Â· " + p.optString("days") + " days Â· â‚¹" + "%,.0f".format(Locale("en", "IN"), p.optDouble("budget"))
                 ) {
                     if (dest.isNotBlank()) openCityGuide(dest)
                 }
             }
         }
         val budget = prefs.getLong("budget", -1)
-        if (budget >= 0) tile("Last quick budget estimate", "₹" + "%,d".format(Locale("en", "IN"), budget))
-        tile("Travel checklist", "Documents · Stay confirmation · Local transport · Emergency contacts")
+        if (budget >= 0) tile("Last quick budget estimate", "â‚¹" + "%,d".format(Locale("en", "IN"), budget))
+        tile("Travel checklist", "Documents Â· Stay confirmation Â· Local transport Â· Emergency contacts")
     }
 }
+
+
+

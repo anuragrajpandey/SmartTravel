@@ -1,4 +1,4 @@
-package com.anuragrajpandey.smarttravel
+﻿package com.anuragrajpandey.smarttravel
 
 import android.content.Intent
 import android.graphics.Color
@@ -203,6 +203,79 @@ class PlaceDetailActivity : AppCompatActivity() {
         articleBox.addView(ProgressBar(this), LinearLayout.LayoutParams(-1, dp(56)))
         body.addView(articleBox)
 
+        val rentalsBtn = TextView(this).apply {
+            text = "🛵  Rent Activa / Bike & Showrooms near ${place.cityQuery}"
+            gravity = Gravity.CENTER
+            textSize = 13.5f
+            setTextColor(blue)
+            setTypeface(typeface, Typeface.BOLD)
+            background = shape(0xFFEAF3FF.toInt(), 14)
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            setOnClickListener {
+                startActivity(
+                    Intent(this@PlaceDetailActivity, TransportRentalsActivity::class.java)
+                        .putExtra("city_query", place.cityQuery)
+                )
+            }
+        }
+        body.addView(rentalsBtn, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(10)
+        })
+
+        // Map & Wikipedia actions
+        val linksRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        if (place.latitude != null && place.longitude != null) {
+            val mapBtn = TextView(this).apply {
+                text = "🗺 View on map"
+                gravity = Gravity.CENTER
+                textSize = 13.5f
+                setTextColor(blue)
+                setTypeface(typeface, Typeface.BOLD)
+                background = shape(0xFFEAF3FF.toInt(), 12)
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                setOnClickListener {
+                    openUrl("https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=15/${place.latitude}/${place.longitude}")
+                }
+            }
+            linksRow.addView(
+                mapBtn,
+                LinearLayout.LayoutParams(0, -2, 1f).apply {
+                    rightMargin = dp(6)
+                }
+            )
+        }
+
+        if (!place.wikiUrl.isNullOrBlank()) {
+            val wikiBtn = TextView(this).apply {
+                text = "📖 Read guide"
+                gravity = Gravity.CENTER
+                textSize = 13.5f
+                setTextColor(blue)
+                setTypeface(typeface, Typeface.BOLD)
+                background = shape(0xFFEAF3FF.toInt(), 12)
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                setOnClickListener {
+                    openUrl(place.wikiUrl!!)
+                }
+            }
+            linksRow.addView(
+                wikiBtn,
+                LinearLayout.LayoutParams(0, -2, 1f)
+            )
+        }
+
+        if (linksRow.childCount > 0) {
+            body.addView(
+                linksRow,
+                LinearLayout.LayoutParams(-1, -2).apply {
+                    topMargin = dp(2)
+                }
+            )
+        }
+
         setContentView(root)
         Ui.edgeToEdge(this, root)
         loadArticle()
@@ -352,3 +425,4 @@ class PlaceDetailActivity : AppCompatActivity() {
         }
     }
 }
+
