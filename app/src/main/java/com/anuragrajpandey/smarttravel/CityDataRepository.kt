@@ -37,7 +37,9 @@ data class CityGuide(
     val mostVisited: List<MostVisitedPlace> = emptyList(),
     val photos: List<String> = emptyList(),
     val hiddenGems: List<MostVisitedPlace> = emptyList(),
-    val regionFoods: FoodBundle = FoodBundle("", emptyList())
+    val regionFoods: FoodBundle = FoodBundle("", emptyList()),
+    val rentals: List<CityPlace> = emptyList(),
+    val showrooms: List<CityPlace> = emptyList()
 )
 
 object CityDataRepository {
@@ -186,7 +188,9 @@ object CityDataRepository {
             finalMostVisited,
             photos,
             hiddenGems,
-            foodBundle
+            foodBundle,
+            places.filter { it.type == "Vehicle Rental" }.take(30),
+            places.filter { it.type == "Showroom & Shop" }.take(30)
         )
     }
 
@@ -198,7 +202,7 @@ object CityDataRepository {
             "nwr[\"amenity\"~\"motorcycle_rental|car_rental|bicycle_rental\"](around:15000,$lat,$lon);" +
             "nwr[\"shop\"~\"motorcycle|scooter|moped|car|bicycle\"](around:15000,$lat,$lon);" +
             ");out center;"
-        val items = runCatching { queryOverpassPlaces(city, overpassQuery, 120) }.getOrDefault(emptyList())
+        val items = runCatching { loadPlaces(city) }.getOrDefault(emptyList())
         val rentals = items.filter { it.type == "Vehicle Rental" }
         val showrooms = items.filter { it.type == "Showroom & Shop" }
         return Triple(city, rentals, showrooms)
@@ -620,6 +624,8 @@ object CityDataRepository {
             "nwr[\"tourism\"~\"attraction|museum|viewpoint|theme_park|zoo|camp_site\"](around:10000,$lat,$lon);" +
             "nwr[\"historic\"~\"monument|fort|palace|castle|memorial|ruins|archaeological_site\"](around:10000,$lat,$lon);" +
             "nwr[\"natural\"~\"waterfall|peak|cave_entrance|spring|beach\"](around:10000,$lat,$lon);" +
+            "nwr[\"amenity\"~\"motorcycle_rental|car_rental|bicycle_rental\"](around:15000,$lat,$lon);" +
+            "nwr[\"shop\"~\"motorcycle|scooter|moped|car|bicycle\"](around:15000,$lat,$lon);" +
             ");out center 150;"
         return try {
             val elements = GeoRepository.overpass(query).optJSONArray("elements") ?: return emptyList()

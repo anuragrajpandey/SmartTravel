@@ -484,8 +484,10 @@ class MainActivity : AppCompatActivity() {
             else destinationInput.error = "Enter a city or place"
         }
 
-        searchButton.background = shape(0xFFFFB700.toInt(), 12)
-        searchButton.setTextColor(0xFF172B4D.toInt())
+        (searchButton as? TextView)?.apply {
+            background = shape(0xFFFFB700.toInt(), 12)
+            setTextColor(0xFF172B4D.toInt())
+        }
 
         hero.addView(searchButton, LinearLayout.LayoutParams(-1, dp(46)).apply {
             topMargin = dp(9)
@@ -757,6 +759,79 @@ class MainActivity : AppCompatActivity() {
         tile("Weather calendar", "Past 7 days and next 7 days") { openCityGuide("Mathura") }
         tile("Map preview", "Mock map ready for later API integration") { mapPreview() }
     }
+    private fun addMostVisitedSection(destinationInput: EditText) {
+        section("Popular places across India", "Explore a hand-picked collection of well-known destinations")
+        val holder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(holder, LinearLayout.LayoutParams(-1, -2))
+        holder.addView(loadingRow("Loading featured places…"))
+        thread {
+            val places = runCatching { CityDataRepository.fetchFeaturedMostVisited() }.getOrDefault(emptyList())
+            runOnUiThread {
+                if (isFinishing || isDestroyed || currentTab != "Explore") return@runOnUiThread
+                holder.removeAllViews()
+                if (places.isEmpty()) {
+                    holder.addView(txt("Featured places are unavailable right now. Try again later.", 13, MUTED))
+                } else {
+                    val carousel = PlacesCarouselView(this, { openPlaceDetail(it) }, { openTripPlanner(it.name) })
+                    carousel.submitPlaces(places)
+                    holder.addView(carousel.container, LinearLayout.LayoutParams(-1, -2))
+                }
+            }
+        }
+    }
+
+    private fun addHiddenGemsPreviewSection() {
+        section("Hidden gems worth discovering", "A few quieter places beyond the usual tourist trail")
+        val holder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(holder, LinearLayout.LayoutParams(-1, -2))
+        holder.addView(loadingRow("Finding hidden gems…"))
+        thread {
+            val places = runCatching { CityDataRepository.fetchAllHiddenGems() }.getOrDefault(emptyList())
+            runOnUiThread {
+                if (isFinishing || isDestroyed || currentTab != "Explore") return@runOnUiThread
+                holder.removeAllViews()
+                if (places.isEmpty()) {
+                    holder.addView(txt("Hidden-gem suggestions are unavailable right now.", 13, MUTED))
+                } else {
+                    val carousel = PlacesCarouselView(this, { openPlaceDetail(it) }, { openTripPlanner(it.name) })
+                    carousel.submitPlaces(places)
+                    holder.addView(carousel.container, LinearLayout.LayoutParams(-1, -2))
+                }
+            }
+        }
+    }
+
+    private fun timingChecker() {
+        val input = EditText(this).apply {
+            hint = "Enter a city or destination"
+            setSingleLine(true)
+            setText(meCity?.name.orEmpty())
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Best time to travel")
+            .setMessage("Check seasonal weather, peak crowds and travel cautions.")
+            .setView(input)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Check") { _, _ ->
+                val place = input.text.toString().trim()
+                if (place.isBlank()) {
+                    Toast.makeText(this, "Enter a destination first.", Toast.LENGTH_SHORT).show()
+                } else {
+                    val advice = TravelTimingAdvisor.advise(place)
+                    AlertDialog.Builder(this)
+                        .setTitle("Travel timing: $place")
+                        .setView(TravelTimingAdvisor.buildTimingCard(this, advice))
+                        .setPositiveButton("Close", null)
+                        .show()
+                }
+            }
+            .show()
+    }
+
+    private fun mapPreview() {
+        openMap()
+    }
+
     private fun budget() {
         content.removeAllViews()
         heading("BUDGET PLANNER", "Know your numbers.", "Estimate trip costs. Your entries stay on this device.")

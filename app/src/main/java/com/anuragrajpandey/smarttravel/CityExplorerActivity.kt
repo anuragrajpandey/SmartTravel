@@ -113,7 +113,7 @@ class CityExplorerActivity : AppCompatActivity() {
         if (city.isBlank() && preset == null) {
             suggest.input.error = "Enter a place in India"
             return
-        }=
+        }
         val gen = ++searchGeneration
         progress.visibility = View.VISIBLE
         status.text = "Finding $city, fetching live photos and most visited placesâ€¦"
