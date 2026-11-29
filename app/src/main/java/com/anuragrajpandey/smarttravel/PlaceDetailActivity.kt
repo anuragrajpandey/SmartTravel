@@ -237,7 +237,7 @@ class PlaceDetailActivity : AppCompatActivity() {
                 background = shape(0xFFEAF3FF.toInt(), 12)
                 setPadding(dp(12), dp(12), dp(12), dp(12))
                 setOnClickListener {
-                    openUrl("https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=15/${place.latitude}/${place.longitude}")
+                    WebPageActivity.open(this@PlaceDetailActivity, "https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=15/${place.latitude}/${place.longitude}", "Map: ${place.name}")
                 }
             }
             linksRow.addView(
@@ -258,7 +258,7 @@ class PlaceDetailActivity : AppCompatActivity() {
                 background = shape(0xFFEAF3FF.toInt(), 12)
                 setPadding(dp(12), dp(12), dp(12), dp(12))
                 setOnClickListener {
-                    openUrl(place.wikiUrl!!)
+                    WebPageActivity.open(this@PlaceDetailActivity, place.wikiUrl!!, "Guide: ${place.name}")
                 }
             }
             linksRow.addView(
