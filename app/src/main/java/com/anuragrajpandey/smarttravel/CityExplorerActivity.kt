@@ -1,4 +1,4 @@
-package com.anuragrajpandey.smarttravel
+﻿package com.anuragrajpandey.smarttravel
 
 import android.content.Intent
 import android.graphics.Color
@@ -113,10 +113,10 @@ class CityExplorerActivity : AppCompatActivity() {
         if (city.isBlank() && preset == null) {
             suggest.input.error = "Enter a place in India"
             return
-        }
+        }=
         val gen = ++searchGeneration
         progress.visibility = View.VISIBLE
-        status.text = "Finding $city, fetching live photos and most visited places…"
+        status.text = "Finding $city, fetching live photos and most visited placesâ€¦"
         body.removeAllViews()
         body.addView(text("Please wait while FlipDoor loads photos, landmarks, weather, stays and local food.", 14, muted))
         thread {
@@ -125,7 +125,7 @@ class CityExplorerActivity : AppCompatActivity() {
                 runOnUiThread {
                     if (isFinishing || isDestroyed || gen != searchGeneration) return@runOnUiThread
                     progress.visibility = View.GONE
-                    status.text = "Updated just now · Live photos & data from online sources"
+                    status.text = "Updated just now Â· Live photos & data from online sources"
                     render(guide)
                 }
             } catch (e: Exception) {
@@ -185,14 +185,20 @@ class CityExplorerActivity : AppCompatActivity() {
 
     private fun render(g: CityGuide) {
         body.removeAllViews()
-        val location = listOf(g.city.region, g.city.country).filter { it.isNotBlank() }.joinToString(" · ")
+        val location = listOf(g.city.region, g.city.country).filter { it.isNotBlank() }.joinToString(" Â· ")
         card(g.city.name, location.ifBlank { "Destination guide" })
 
         val planCityBtn = Ui.button(this, "Plan a trip to ${g.city.name}", R.drawable.ic_flight, ink, gold, 12) { openTripPlanner(g.city.name) }
         body.addView(planCityBtn, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
 
+        val timingAdvice = TravelTimingAdvisor.advise(g.city.name, location, g.city.latitude, g.weather)
+        body.addView(
+            TravelTimingAdvisor.buildTimingCard(this, timingAdvice),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
+        )
+
         if (g.mostVisited.isNotEmpty()) {
-            section("Most visited places in ${g.city.name}", "Swipe big slides · Tap any photo to view details & plan")
+            section("Most visited places in ${g.city.name}", "Swipe big slides Â· Tap any photo to view details & plan")
             val carousel = PlacesCarouselView(
                 context = this,
                 onPlaceClick = { openPlaceDetail(it) },
@@ -245,7 +251,7 @@ class CityExplorerActivity : AppCompatActivity() {
         }
 
         if (g.hiddenGems.isNotEmpty()) {
-            section("Hidden gems in ${g.city.name}", "Lesser-known viewpoints, nature & offbeat spots · Tap to explore")
+            section("Hidden gems in ${g.city.name}", "Lesser-known viewpoints, nature & offbeat spots Â· Tap to explore")
             val gemScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
             val gemRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             g.hiddenGems.forEachIndexed { idx, gem ->
@@ -286,9 +292,9 @@ class CityExplorerActivity : AppCompatActivity() {
             setOnClickListener { WeatherActivity.open(this@CityExplorerActivity, g.city.latitude, g.city.longitude, g.city.name) }
         }
         val wText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        wText.addView(text(if (w == null) "Weather" else "${w.temperature.toInt()}°", 40, Color.WHITE, true))
+        wText.addView(text(if (w == null) "Weather" else "${w.temperature.toInt()}Â°", 40, Color.WHITE, true))
         wText.addView(text(w?.description ?: "Tap to load the forecast", 14, Color.WHITE))
-        if (w != null) wText.addView(text("Feels like ${w.feelsLike.toInt()}° · Humidity ${w.humidity}% · Wind ${w.wind.toInt()} km/h", 12, 0xCCFFFFFF.toInt()))
+        if (w != null) wText.addView(text("Feels like ${w.feelsLike.toInt()}Â° Â· Humidity ${w.humidity}% Â· Wind ${w.wind.toInt()} km/h", 12, 0xCCFFFFFF.toInt()))
         wCard.addView(wText, LinearLayout.LayoutParams(0, -2, 1f))
         wCard.addView(Ui.iconView(this, R.drawable.ic_w_partly), LinearLayout.LayoutParams(dp(64), dp(64)))
         body.addView(wCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
@@ -297,9 +303,9 @@ class CityExplorerActivity : AppCompatActivity() {
         })
 
         section("Travel budget", "Indicative planning ranges per person, per day. Not live prices or a verified city average.")
-        card("Budget traveller", "₹1,000–₹1,800 / day · basic stay, local food and public/local transport")
-        card("Comfort traveller", "₹2,000–₹3,800 / day · mid-range stay, meals and local experiences")
-        card("Premium traveller", "₹4,500–₹8,000+ / day · higher-end stays, dining and private transport")
+        card("Budget traveller", "â‚¹1,000â€“â‚¹1,800 / day Â· basic stay, local food and public/local transport")
+        card("Comfort traveller", "â‚¹2,000â€“â‚¹3,800 / day Â· mid-range stay, meals and local experiences")
+        card("Premium traveller", "â‚¹4,500â€“â‚¹8,000+ / day Â· higher-end stays, dining and private transport")
         card("Make it your own", "Use the Trip Planner to enter actual stay, food, transport and activity costs.")
 
         section("Places to stay", "Listings mapped by OpenStreetMap contributors. Availability and prices are not verified.")
@@ -309,7 +315,7 @@ class CityExplorerActivity : AppCompatActivity() {
         if (g.hotels.isEmpty()) card("No mapped stays found", "Try a nearby city or search again later.")
         g.hotels.forEach { placeCard(it) }
 
-        section("Food & cafés", "Nearby mapped restaurants and cafés")
+        section("Food & cafÃ©s", "Nearby mapped restaurants and cafÃ©s")
         if (g.restaurants.isEmpty()) card("No mapped food places found", "OpenStreetMap may have limited coverage here.")
         g.restaurants.forEach { placeCard(it) }
 
@@ -329,11 +335,32 @@ class CityExplorerActivity : AppCompatActivity() {
                 })
             }
         } else card("No food information found", "Try searching the larger nearby city or state.")
+
         card("Data & attribution", "Weather: Open-Meteo. Places and hotels: © OpenStreetMap contributors (ODbL). Maps: Google Maps. Photos, dishes and guides: Wikipedia / Wikimedia Commons contributors (CC BY-SA). Hotel prices are estimates unless a live price is opened. Check details before travelling.")
+
+        section("🛵 Activa, bike & vehicle rentals", "Nearby rental shops for self-trips")
+        if (g.rentals.isEmpty()) card("No mapped rental shops found in OpenStreetMap", "Tap below to search live rentals & showrooms near ${g.city.name}.")
+        g.rentals.forEach { placeCard(it) }
+
+        section("🚲 Bike, scooter & car showrooms", "Nearby vehicle showrooms & two-wheeler dealers")
+        if (g.showrooms.isEmpty()) card("No mapped showrooms found in OpenStreetMap", "Tap below to open the Rentals & Showrooms finder for ${g.city.name}.")
+        g.showrooms.forEach { placeCard(it) }
+
+        body.addView(button("🛵  Open Rentals & Showrooms finder for ${g.city.name}") {
+            startActivity(Intent(this, TransportRentalsActivity::class.java).putExtra("city_query", g.city.name))
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(8) })
+
+        section("Local food to discover", "Wikimedia search results. These are research links, not popularity rankings.")
+        if (g.foods.isEmpty()) card("No food articles found", "Try searching the city name with a regional cuisine term.")
+        g.foods.forEach { item ->
+            card(item.title, item.description.ifBlank { item.excerpt })
+            body.addView(button("Read about ${item.title}") { open(item.url) })
+        }
+        card("Data & attribution", "Weather: Open-Meteo. Places: © OpenStreetMap contributors (ODbL). Destination photos & guides: Wikipedia / Wikimedia Commons contributors (CC BY-SA). Check details before travelling.")
     }
 
     private fun placeCard(place: CityPlace) {
-        val detail = listOf(place.type, place.detail).filter { it.isNotBlank() }.joinToString(" · ")
+        val detail = listOf(place.type, place.detail).filter { it.isNotBlank() }.joinToString(" Â· ")
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = panel()
@@ -348,6 +375,16 @@ class CityExplorerActivity : AppCompatActivity() {
         actions.addView(Ui.button(this, "Map & directions", R.drawable.ic_directions, blue, 0xFFEAF3FF.toInt(), 12) {
             MapUi.openMap(this, place.latitude, place.longitude, place.name)
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(6) })
+        actions.addView(button("Directions") {
+            open("https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=17/${place.latitude}/${place.longitude}")
+        })
+        if (!place.phone.isNullOrBlank()) {
+            actions.addView(button("Call") {
+                runCatching { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${place.phone}"))) }
+            }.apply {
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+            })
+        }
         if (place.website != null) {
             actions.addView(Ui.button(this, "Website", R.drawable.ic_public, blue, 0xFFEAF3FF.toInt(), 12) {
                 open(place.website, place.name)
@@ -384,3 +421,6 @@ class CityExplorerActivity : AppCompatActivity() {
         WebPageActivity.open(this, url, title)
     }
 }
+
+
+

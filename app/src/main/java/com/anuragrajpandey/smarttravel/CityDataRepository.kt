@@ -1,4 +1,4 @@
-package com.anuragrajpandey.smarttravel
+﻿package com.anuragrajpandey.smarttravel
 
 import org.json.JSONArray
 import org.json.JSONObject
@@ -11,7 +11,7 @@ import java.util.concurrent.CountDownLatch
 
 data class CityLocation(val name: String, val region: String, val country: String, val latitude: Double, val longitude: Double)
 data class WeatherSnapshot(val temperature: Double, val feelsLike: Double, val humidity: Int, val wind: Double, val description: String, val forecast: List<String>)
-data class CityPlace(val name: String, val type: String, val detail: String, val latitude: Double, val longitude: Double, val website: String?)
+data class CityPlace(val name: String, val type: String, val detail: String, val latitude: Double, val longitude: Double, val website: String?, val phone: String? = null)
 data class WikiItem(val title: String, val description: String, val excerpt: String, val url: String)
 data class MostVisitedPlace(
     val name: String,
@@ -53,35 +53,35 @@ object CityDataRepository {
     private val featuredSeeds = listOf(
         FeaturedSeed("Taj_Mahal", "Taj Mahal", "Agra, Uttar Pradesh", "World Wonder", "Ivory-white marble mausoleum on the Yamuna riverbank, famous at sunrise.", "Agra"),
         FeaturedSeed("Hawa_Mahal", "Hawa Mahal", "Jaipur, Rajasthan", "Royal Heritage", "Iconic pink sandstone Palace of Winds in the heart of Jaipur's old city.", "Jaipur"),
-        FeaturedSeed("Rishikesh", "Rishikesh", "Uttarakhand", "River & Adventure", "Himalayan foothills, suspension bridges, river rafting and quiet cafés.", "Rishikesh"),
+        FeaturedSeed("Rishikesh", "Rishikesh", "Uttarakhand", "River & Adventure", "Himalayan foothills, suspension bridges, river rafting and quiet cafÃ©s.", "Rishikesh"),
         FeaturedSeed("Munnar", "Munnar", "Kerala", "Misty Hills", "Rolling emerald tea plantations, winding roads and cool viewpoints.", "Munnar"),
-        FeaturedSeed("Basilica_of_Bom_Jesus", "Old Goa & Beaches", "Goa", "Coast & Heritage", "Historic Portuguese architecture, palm-lined shores and laid-back cafés.", "Goa"),
+        FeaturedSeed("Basilica_of_Bom_Jesus", "Old Goa & Beaches", "Goa", "Coast & Heritage", "Historic Portuguese architecture, palm-lined shores and laid-back cafÃ©s.", "Goa"),
         FeaturedSeed("Harmandir_Sahib", "Golden Temple", "Amritsar, Punjab", "Sacred Landmark", "Shimmering gold sanctum surrounded by the tranquil Amrit Sarovar.", "Amritsar"),
         FeaturedSeed("Leh", "Leh & Ladakh", "Ladakh", "Mountain Escape", "High-altitude monasteries, turquoise lakes and dramatic Himalayan passes.", "Leh"),
         FeaturedSeed("Varanasi", "Varanasi Ghats", "Uttar Pradesh", "Cultural Soul", "Ancient riverside steps, evening Ganga aarti and narrow heritage lanes.", "Varanasi")
     )
 
     private val hiddenGemSeeds = listOf(
-        FeaturedSeed("Ziro", "Ziro Valley", "Arunachal Pradesh", "Hidden Gem · Northeast", "Emerald pine hills, terraced rice fields and Apatani tribal heritage.", "Ziro"),
-        FeaturedSeed("Majuli", "Majuli Island", "Assam", "Hidden Gem · Northeast", "World's largest river island on the Brahmaputra, famed for satras and crafts.", "Jorhat"),
-        FeaturedSeed("Mawlynnong", "Mawlynnong", "Meghalaya", "Hidden Gem · Northeast", "Living root bridges, bamboo walkways and misty Khasi hills.", "Shillong"),
-        FeaturedSeed("Dzükou_Valley", "Dzükou Valley", "Nagaland & Manipur", "Hidden Gem · Northeast", "Rolling bamboo-green ridges and seasonal valley lilies above the clouds.", "Kohima"),
-        FeaturedSeed("Chopta", "Chopta Meadows", "Uttarakhand", "Hidden Gem · Himalayas", "Quiet alpine meadows and the scenic trek up to Tungnath temple.", "Chopta"),
-        FeaturedSeed("Spiti", "Spiti Valley", "Himachal Pradesh", "Hidden Gem · Himalayas", "High-altitude cold desert, cliffside monasteries and star-filled skies.", "Kaza"),
-        FeaturedSeed("Great_Himalayan_National_Park", "Tirthan Valley", "Himachal Pradesh", "Hidden Gem · Himalayas", "Glacial river banks, cedar forests and peaceful mountain hamlets.", "Banjar"),
-        FeaturedSeed("Gurez", "Gurez Valley", "Jammu & Kashmir", "Hidden Gem · Himalayas", "Untouched alpine valley along the Kishanganga river with wooden log homes.", "Gurez"),
-        FeaturedSeed("Gokarna,_Karnataka", "Gokarna", "Karnataka", "Hidden Gem · Coast", "Quiet crescent coves, cliffside beach trails and laid-back temple lanes.", "Gokarna"),
-        FeaturedSeed("Varkala", "Varkala Cliff", "Kerala", "Hidden Gem · Coast", "Dramatic red laterite cliffs overlooking the Arabian Sea and sunset cafés.", "Varkala"),
-        FeaturedSeed("Dhanushkodi", "Dhanushkodi", "Tamil Nadu", "Hidden Gem · Coast", "Surreal ghost-town ruins on a narrow sandspit where two seas meet.", "Rameswaram"),
-        FeaturedSeed("Shaheed_Dweep", "Neil Island", "Andaman & Nicobar", "Hidden Gem · Coast", "Coral reefs, natural rock bridges and uncrowded turquoise lagoons.", "Port Blair"),
-        FeaturedSeed("Bundi", "Bundi", "Rajasthan", "Hidden Gem · Heritage", "Blue-washed old lanes, ornate stepwells and a quiet hilltop palace.", "Bundi"),
-        FeaturedSeed("Orchha", "Orchha", "Madhya Pradesh", "Hidden Gem · Heritage", "Riverside cenotaphs, medieval palaces and calm Betwa river views.", "Orchha"),
-        FeaturedSeed("Gandikota", "Gandikota Canyon", "Andhra Pradesh", "Hidden Gem · Heritage", "Red gorge carved by the Pennar river with an ancient hilltop fort.", "Gandikota"),
-        FeaturedSeed("Chettinad", "Chettinad", "Tamil Nadu", "Hidden Gem · Heritage", "Palatial heritage mansions, hand-painted tiles and famed local cuisine.", "Karaikudi"),
-        FeaturedSeed("Hallstatt", "Hallstatt", "Austria", "Hidden Gem · Global", "Fairy-tale lakeside alpine village tucked beneath steep Dachstein peaks.", "Hallstatt"),
-        FeaturedSeed("Giethoorn", "Giethoorn", "Netherlands", "Hidden Gem · Global", "Car-free canal village of thatched cottages and wooden footbridges.", "Giethoorn"),
-        FeaturedSeed("Chefchaouen", "Chefchaouen", "Morocco", "Hidden Gem · Global", "Blue-painted mountain medina nestled in the Rif mountains.", "Chefchaouen"),
-        FeaturedSeed("Sintra", "Sintra", "Portugal", "Hidden Gem · Global", "Misty forested hills filled with pastel palaces and hidden gardens.", "Sintra")
+        FeaturedSeed("Ziro", "Ziro Valley", "Arunachal Pradesh", "Hidden Gem Â· Northeast", "Emerald pine hills, terraced rice fields and Apatani tribal heritage.", "Ziro"),
+        FeaturedSeed("Majuli", "Majuli Island", "Assam", "Hidden Gem Â· Northeast", "World's largest river island on the Brahmaputra, famed for satras and crafts.", "Jorhat"),
+        FeaturedSeed("Mawlynnong", "Mawlynnong", "Meghalaya", "Hidden Gem Â· Northeast", "Living root bridges, bamboo walkways and misty Khasi hills.", "Shillong"),
+        FeaturedSeed("DzÃ¼kou_Valley", "DzÃ¼kou Valley", "Nagaland & Manipur", "Hidden Gem Â· Northeast", "Rolling bamboo-green ridges and seasonal valley lilies above the clouds.", "Kohima"),
+        FeaturedSeed("Chopta", "Chopta Meadows", "Uttarakhand", "Hidden Gem Â· Himalayas", "Quiet alpine meadows and the scenic trek up to Tungnath temple.", "Chopta"),
+        FeaturedSeed("Spiti", "Spiti Valley", "Himachal Pradesh", "Hidden Gem Â· Himalayas", "High-altitude cold desert, cliffside monasteries and star-filled skies.", "Kaza"),
+        FeaturedSeed("Great_Himalayan_National_Park", "Tirthan Valley", "Himachal Pradesh", "Hidden Gem Â· Himalayas", "Glacial river banks, cedar forests and peaceful mountain hamlets.", "Banjar"),
+        FeaturedSeed("Gurez", "Gurez Valley", "Jammu & Kashmir", "Hidden Gem Â· Himalayas", "Untouched alpine valley along the Kishanganga river with wooden log homes.", "Gurez"),
+        FeaturedSeed("Gokarna,_Karnataka", "Gokarna", "Karnataka", "Hidden Gem Â· Coast", "Quiet crescent coves, cliffside beach trails and laid-back temple lanes.", "Gokarna"),
+        FeaturedSeed("Varkala", "Varkala Cliff", "Kerala", "Hidden Gem Â· Coast", "Dramatic red laterite cliffs overlooking the Arabian Sea and sunset cafÃ©s.", "Varkala"),
+        FeaturedSeed("Dhanushkodi", "Dhanushkodi", "Tamil Nadu", "Hidden Gem Â· Coast", "Surreal ghost-town ruins on a narrow sandspit where two seas meet.", "Rameswaram"),
+        FeaturedSeed("Shaheed_Dweep", "Neil Island", "Andaman & Nicobar", "Hidden Gem Â· Coast", "Coral reefs, natural rock bridges and uncrowded turquoise lagoons.", "Port Blair"),
+        FeaturedSeed("Bundi", "Bundi", "Rajasthan", "Hidden Gem Â· Heritage", "Blue-washed old lanes, ornate stepwells and a quiet hilltop palace.", "Bundi"),
+        FeaturedSeed("Orchha", "Orchha", "Madhya Pradesh", "Hidden Gem Â· Heritage", "Riverside cenotaphs, medieval palaces and calm Betwa river views.", "Orchha"),
+        FeaturedSeed("Gandikota", "Gandikota Canyon", "Andhra Pradesh", "Hidden Gem Â· Heritage", "Red gorge carved by the Pennar river with an ancient hilltop fort.", "Gandikota"),
+        FeaturedSeed("Chettinad", "Chettinad", "Tamil Nadu", "Hidden Gem Â· Heritage", "Palatial heritage mansions, hand-painted tiles and famed local cuisine.", "Karaikudi"),
+        FeaturedSeed("Hallstatt", "Hallstatt", "Austria", "Hidden Gem Â· Global", "Fairy-tale lakeside alpine village tucked beneath steep Dachstein peaks.", "Hallstatt"),
+        FeaturedSeed("Giethoorn", "Giethoorn", "Netherlands", "Hidden Gem Â· Global", "Car-free canal village of thatched cottages and wooden footbridges.", "Giethoorn"),
+        FeaturedSeed("Chefchaouen", "Chefchaouen", "Morocco", "Hidden Gem Â· Global", "Blue-painted mountain medina nestled in the Rif mountains.", "Chefchaouen"),
+        FeaturedSeed("Sintra", "Sintra", "Portugal", "Hidden Gem Â· Global", "Misty forested hills filled with pastel palaces and hidden gardens.", "Sintra")
     )
 
     internal fun get(url: String): String {
@@ -188,6 +188,20 @@ object CityDataRepository {
             hiddenGems,
             foodBundle
         )
+    }
+
+    fun fetchTransportPlaces(query: String): Triple<CityLocation, List<CityPlace>, List<CityPlace>> {
+        val city = geocodeCity(query)
+        val lat = city.latitude
+        val lon = city.longitude
+        val overpassQuery = "[out:json][timeout:25];(" +
+            "nwr[\"amenity\"~\"motorcycle_rental|car_rental|bicycle_rental\"](around:15000,$lat,$lon);" +
+            "nwr[\"shop\"~\"motorcycle|scooter|moped|car|bicycle\"](around:15000,$lat,$lon);" +
+            ");out center;"
+        val items = runCatching { queryOverpassPlaces(city, overpassQuery, 120) }.getOrDefault(emptyList())
+        val rentals = items.filter { it.type == "Vehicle Rental" }
+        val showrooms = items.filter { it.type == "Showroom & Shop" }
+        return Triple(city, rentals, showrooms)
     }
 
     fun fetchFeaturedMostVisited(): List<MostVisitedPlace> = fetchWikiBatchBySeeds(featuredSeeds)
@@ -301,7 +315,7 @@ object CityDataRepository {
             if (key in existingNames) continue
             val prev = deduped[key]
             if (prev == null || (prev.imageUrl == null && item.imageUrl != null)) {
-                deduped[key] = item.copy(category = "Hidden Gem · ${item.category}")
+                deduped[key] = item.copy(category = "Hidden Gem Â· ${item.category}")
             }
         }
 
@@ -313,7 +327,7 @@ object CityDataRepository {
             deduped[key] = MostVisitedPlace(
                 name = attr.name,
                 location = locationLabel,
-                category = "Hidden Gem · Local Spot",
+                category = "Hidden Gem Â· Local Spot",
                 summary = attr.detail,
                 imageUrl = null,
                 galleryUrls = emptyList(),
@@ -618,7 +632,15 @@ object CityDataRepository {
                 val amenity = tags.optString("amenity")
                 val historic = tags.optString("historic")
                 val naturalTag = tags.optString("natural")
+                val shop = tags.optString("shop")
+                val lowerName = name.lowercase(Locale.US)
+                val looksLikeRental = amenity in listOf("motorcycle_rental", "car_rental", "bicycle_rental") ||
+                    tags.optString("rental").isNotBlank() ||
+                    listOf("rent", "rental", "hire", "self drive", "self-drive", "wheels").any { lowerName.contains(it) }
                 val type = when {
+                    looksLikeRental && (amenity.contains("rental") || shop in listOf("motorcycle", "scooter", "moped", "car", "bicycle", "rental")) -> "Vehicle Rental"
+                    amenity in listOf("motorcycle_rental", "car_rental", "bicycle_rental") -> "Vehicle Rental"
+                    shop in listOf("motorcycle", "scooter", "moped", "car", "bicycle") -> "Showroom & Shop"
                     tourism in listOf("hotel", "hostel", "guest_house") -> "Stay"
                     amenity in listOf("restaurant", "cafe") -> "Food & drink"
                     tourism in listOf("viewpoint", "camp_site") || historic in listOf("ruins", "archaeological_site") || naturalTag.isNotBlank() -> "Hidden Gem"
@@ -628,9 +650,22 @@ object CityDataRepository {
                 val center = e.optJSONObject("center")
                 val pLat = e.optDouble("lat", center?.optDouble("lat") ?: city.latitude)
                 val pLon = e.optDouble("lon", center?.optDouble("lon") ?: city.longitude)
-                val detail = listOf(tags.optString("cuisine"), tags.optString("addr:street"), tags.optString("opening_hours"))
+                val vehicleKind = when {
+                    amenity == "motorcycle_rental" || shop in listOf("motorcycle", "scooter", "moped") -> "Two-wheeler / Activa & Bike"
+                    amenity == "car_rental" || shop == "car" -> "Car / Four-wheeler"
+                    amenity == "bicycle_rental" || shop == "bicycle" -> "Bicycle / Cycle"
+                    else -> ""
+                }
+                val detail = listOf(
+                    vehicleKind,
+                    tags.optString("brand"),
+                    tags.optString("cuisine"),
+                    tags.optString("addr:street"),
+                    tags.optString("opening_hours")
+                )
                     .filter { it.isNotBlank() }
-                    .joinToString(" · ")
+                    .distinct()
+                    .joinToString(" Â· ")
                     .ifBlank { "OpenStreetMap listing" }
                 CityPlace(name, type, detail, pLat, pLon, tags.optString("website").takeIf { it.startsWith("http") })
             }.distinctBy { it.name.lowercase() }.sortedBy { it.name.lowercase() }.take(100)
@@ -656,3 +691,4 @@ object CityDataRepository {
         }
     }
 }
+
